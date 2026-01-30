@@ -1,0 +1,258 @@
+\documentclass[12pt]{report}
+
+\usepackage[a4paper, total={17cm, 24cm}]{geometry}
+\usepackage{exercise}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{graphics}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usetikzlibrary{positioning, calc}
+
+\renewcommand{\ExerciseHeader}{\noindent\textbf{\large\ExerciseName\ %
+		\ExerciseHeaderNB\ExerciseHeaderTitle
+		\ExerciseHeaderOrigin\medskip}}
+\setlength{\QuestionIndent}{1.5em}
+
+\newcommand{\answerbox}[2]{\hfill\break\\
+	\framebox[\linewidth]{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{#2}}
+}
+
+\renewcommand{\arraystretch}{1.2} % vertical padding for tabular environment
+
+\begin{document}
+
+	\hfill
+	\begingroup
+	\Large
+	\begin{tabular}{|l|p{6cm}|}
+		\hline
+		First \& last name &
+		Mathis Delsart
+		\\ \hline
+		NOMA UCLouvain &
+		31302100
+		\\ \hline
+	\end{tabular}
+	\endgroup
+	\vspace{1.5cm}
+
+	\noindent
+	\begingroup
+	\Large
+	\textbf{LINFO2266: Advanced Algorithms for Optimization}\\\\
+	Project 3: Linear Programming and Maximum Flow
+	\endgroup
+	\vspace{0.2cm}
+
+	\begin{Exercise}[title={Modeling flow problems}]
+
+		A variant of the maximum flow problem is the one with multiple sources and sinks. Fortunately, this problem can be reduced to the one with a single source and single sink and does thus not require a new algorithm.
+
+		\Question How can you transform the following Maximum Flow Problem, with 2 sources ($s_0, s_1$) and 4 sinks ($t_0, t_1, t_2, t_3$), into a Maximum Flow Problem with 1 source and 1 sink? Answer with a clear illustration showing the reduction.
+
+		\begin{minipage}{.45\linewidth}
+			\begin{figure}[H]
+				\begin{tikzpicture}[scale=0.9, every node/.style={scale=0.9}, node distance=1cm]
+
+					\node[draw,circle] (s0) {$s_0$};
+					\node[draw,circle, below=of s0] (s1){$s_1$};
+
+					\node[draw,circle, above right=0.35cm and 1.5cm of s0] (v0) {$v_0$};
+					\node[draw,circle, below=of v0] (v1){$v_1$};
+					\node[draw,circle, below=of v1] (v2) {$v_2$};
+
+					\node[draw,circle, right=of v0] (v3) {$v_3$};
+					\node[draw,circle, below=of v3] (v4){$v_4$};
+					\node[draw,circle, below=of v4] (v5) {$v_5$};
+
+					\node[draw,circle, below right=0.35cm and 1.5cm of v3] (t1) {$t_1$};
+					\node[draw,circle, above=of t1] (t0){$t_0$};
+					\node[draw,circle, below=of t1] (t2){$t_2$};
+					\node[draw,circle, below=of t2] (t3){$t_3$};
+
+					\path[->] (s0) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$10$} (v0);
+					\path[->] (s0) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$12$} (v1);
+					\path[->] (s1) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$6$} (v1);
+					\path[->] (s1) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$7$} (v2);
+
+					\path[->] (v0) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$7$} (v3);
+					\path[->] (v0) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$7$} (v4);
+					\path[->] (v1) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$14$} (v4);
+					\path[->] (v1) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$5$} (v5);
+					\path[->] (v2) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$9$} (v5);
+
+					\path[->] (v3) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$8$} (t0);
+					\path[->] (v3) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$13$} (t1);
+					\path[->] (v4) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$7$} (t1);
+					\path[->] (v4) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$9$} (t2);
+					\path[->] (v5) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$4$} (t2);
+					\path[->] (v5) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$8$} (t3);
+
+				\end{tikzpicture}
+			\end{figure}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{.54\linewidth}
+			\answerbox{9cm}{
+				\tiny
+				{
+				To transform a maximum flow problem with two sources \( s_0 \) and \( s_1 \) and four sinks \( t_0, t_1, t_2, \) and \( t_3 \) into a single source and single sink problem, we proceed as follows:
+
+				1. \textbf{Create a new node \( S \)}: Introduce a new node \( S \) connected to \( s_0 \) and \( s_1 \). The capacity of each edge from \( S \) to \( s_0 \) and \( s_1 \) must be equal to the sum of the capacities of the edges connected to \( s_0 \) and \( s_1 \) in the original graph.
+
+				2. \textbf{Create a new node \( T \)}: Similarly, introduce a new node \( T \) connected to \( t_0, t_1, t_2, \) and \( t_3 \). The capacity of each edge from \( t_0, t_1, t_2, \) and \( t_3 \) to \( T \) must be equal to the sum of the capacities of the edges leading into each of these sink nodes.
+
+				3. \textbf{Apply Maximum Flow Algorithm}: Finally, we can use a maximum flow algorithm with \( S \) as the new source and \( T \) as the new sink. \\
+				}
+
+				Here’s how the transformed graph looks with the new source $S$ and the new sink $T$:
+				
+				\begin{tikzpicture}[scale=1, node distance=1cm]
+
+					% Source and Sink
+					\node[draw,circle] (S) {$S$};
+					\node[draw,circle] (T) [right=2cm of {$(t0)!0.5!(t3)$}] {$T$}; % Adjusted position of T
+
+					% Original nodes
+					\node[draw,circle] (s0) [right=of S] {$s_0$};
+					\node[draw,circle, below=of s0] (s1){$s_1$};
+
+					\node[draw,circle, above right=0.35cm and 1.5cm of s0] (v0) {$v_0$};
+					\node[draw,circle, below=of v0] (v1){$v_1$};
+					\node[draw,circle, below=of v1] (v2) {$v_2$};
+
+					\node[draw,circle, right=of v0] (v3) {$v_3$};
+					\node[draw,circle, below=of v3] (v4){$v_4$};
+					\node[draw,circle, below=of v4] (v5) {$v_5$};
+
+					\node[draw,circle, below right=0.35cm and 1.5cm of v3] (t1) {$t_1$};
+					\node[draw,circle, above=of t1] (t0){$t_0$};
+					\node[draw,circle, below=of t1] (t2){$t_2$};
+					\node[draw,circle, below=of t2] (t3){$t_3$};
+
+					% Edges from sources to nodes
+					\path[->] (S) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$22$} (s0); % 10 + 12
+					\path[->] (S) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$13$} (s1); % 6 + 7
+
+					% Edges from nodes to intermediate vertices
+					\path[->] (s0) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$10$} (v0);
+					\path[->] (s0) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$12$} (v1);
+					\path[->] (s1) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$6$} (v1);
+					\path[->] (s1) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$7$} (v2);
+
+					\path[->] (v0) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$7$} (v3);
+					\path[->] (v0) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$7$} (v4);
+					\path[->] (v1) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$14$} (v4);
+					\path[->] (v1) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$5$} (v5);
+					\path[->] (v2) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$9$} (v5);
+
+					% Edges from intermediate vertices to sinks
+					\path[->] (v3) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$8$} (t0);
+					\path[->] (v3) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$13$} (t1);
+					\path[->] (v4) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$7$} (t1);
+					\path[->] (v4) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$9$} (t2);
+					\path[->] (v5) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$4$} (t2);
+					\path[->] (v5) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$8$} (t3);
+
+					% Edges from sinks to T
+					\path[->] (t0) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$8$} (T);
+					\path[->] (t1) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$20$} (T);
+					\path[->] (t2) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$13$} (T);
+					\path[->] (t3) edge node[fill=white, anchor=center, pos=0.5,font=\small\bfseries] {$8$} (T);
+
+				\end{tikzpicture}
+			}
+		\end{minipage}
+
+
+		\Question The \texttt{FlowNetwork} with $V$ vertices and $E$ edges, can be solved with a Linear Programming formulation
+		of the form $\{ \max \ c \cdot x \mid A \cdot x \leq b, x \geq 0 \}$.
+		Give the dimensions (number of variables and constraints) of the matrix $A$ expressed
+		using the cardinalities of $V$ and $E$.
+		\answerbox{2cm}{
+			\tiny
+			{
+			The number of variables is equal to the number of edges in the graph, which is \( |E| \). Indeed, the variables represent the flows, and there is one for each edge.
+			The number of constraints is equal to \( 2 \times |E| + |V| - 2 \).
+			Specifically, each edge has two constraints: one ensuring that the flow does not exceed its capacity (\(flow \leq capacity\)) and another ensuring that the flow is non-negative (\(0 \leq flow \iff -flow \leq 0\)).
+			Additionally, for each vertex (except for the source and sink), the flow entering the vertex must equal the flow exiting it, which contributes \( |V| - 2 \) constraints.
+			
+			If we need to convert the flow conservation constraints into a form suitable for linear programming with \(\leq\) inequalities, the total number of constraints becomes \( 2 \times (|E| + |V|) - 4 \).
+			This is because, for each vertex, the flow conservation equation \( \sum_{\text{IN}} - \sum_{\text{OUT}} = 0 \) can be transformed into two separate inequalities: \( \sum_{\text{IN}} - \sum_{\text{OUT}} \leq 0 \) and \( \sum_{\text{OUT}} - \sum_{\text{IN}} \leq 0. \)
+			}
+		}
+
+
+	\end{Exercise}
+
+	\begin{Exercise}[title={Experimental comparison LP vs Dedicated Algorithm}]
+
+		We are interested to compare experimentally the time required by the Ford-Fukerson algorithm and the linear program for solving
+		the maximum flow problem. We can perform time measurement on benchmark instances and report them graphically.
+		Given the 50 instances \texttt{flowXXXX\_YYYY.txt} within the \texttt{data/Flow} directory, analyze the running time of the 2 algorithms and give your observations.
+
+		\Question Give the cactus plot of the running time to solve the instances between a \texttt{FlowMatrices} (+ the corresponding call to \texttt{LinearProgramming} to solve it) and a \texttt{FordFulkerson} solver. Your \textit{x} axis should be the maximum time allowed (in log scale) and the \textit{y} axis the cumulated number of problems solved within the maximum time. You can find one example of such a plot \href{https://jeremiasberg.files.wordpress.com/2021/10/cactus_plot_side_v4.jpg?w=346&h=205}{here}.
+		\answerbox{8cm}{
+			\begin{figure}[H]
+				\centering
+				\includegraphics[width=0.75\textwidth]{Figures/comparison_algo_cumm.pdf}
+				\label{fig:ComparisonCumulative}
+			\end{figure}
+		}
+
+		\Question Which solver performs best according to the cactus plot? Comment the differences you observe between the two methods, solely based on the plot.
+		\answerbox{2.5cm}{
+			\footnotesize
+			{
+			The Ford-Fulkerson algorithm outperforms the linear programming approach with FlowMatrices by a substantial margin.
+			Both curves exhibit similar trends, yet there is a significant difference in the speed of the two methods.
+			Ford-Fulkerson begins solving instances in 0.35 milliseconds and completes them all within approximately 0.06 seconds.
+			In contrast, the linear programming approach starts around 1.77 seconds and can take up to 92.96 seconds to finish the last instance.
+			According to the graph, Ford-Fulkerson is approximately 1000 to 5000 times (in average 1630.436) faster than the linear programming method for these instances.
+			}
+		}
+
+		\pagebreak
+
+		\Question Give a comparison plot of the log-running time to solve the instances between a \texttt{FlowMatrices} (+ the corresponding call to \texttt{LinearProgramming} to solve it) and a \texttt{FordFulkerson} algorithm solver. Your \textit{x} axis needs to be related to the log run time \texttt{FlowMatrices} formulation and your \texttt{y} axis to the log run time the \texttt{FordFulkerson}. Draw a diagonal line $x=y$ to ease the comparison. You can find one example of such a plot \href{https://www.researchgate.net/profile/Gael-Glorian/publication/335984300/figure/fig3/AS:827659797925888@1574340881515/Picasso-vs-gc-cdcl.png}{here}
+		\answerbox{8cm}{
+			\begin{figure}[H]
+				\centering
+				\includegraphics[width=0.75\textwidth]{Figures/comparison_algo_log_xy.pdf}
+				\label{fig:ComparisonLogXY}
+			\end{figure}
+		}
+
+		\Question Which solver performs best according to the comparison plot? Comment the differences you observe between the two methods, solely based on the plot. What is the link with the diagonal line and what does it represent?
+		\answerbox{2.5cm}{
+			\scriptsize
+			{
+			The Ford-Fulkerson algorithm demonstrates a clear advantage over the linear programming approach with FlowMatrices.
+			The diagonal line in the plot represents equal performance (execution time) between both methods; points below this line indicate instances where Ford-Fulkerson is faster, while points above the line would indicate cases where the linear programming method is faster.
+			As all data points are below the diagonal, the Ford-Fulkerson algorithm consistently outperforms the linear programming method.
+			The instances form an almost straight line parallel to the diagonal, suggesting that although both methods exhibit a similar complexity trend across instances, a substantial performance gap persists between them.
+			This interpretation aligns fully with the observations from the cactus plot analysis in the previous question.
+			}
+		}
+
+
+	\end{Exercise}
+
+	\begin{Exercise}[title={Initialisation : Big-M VS Two-Phase}]
+
+		\Question Different methods exist for initializing the simplex. One of them, the Two-Phase, was presented in the course and its code given in your project. Another, the Big-M, was left for you to implement.
+		If you need to choose between one of those two methods for initializing the simplex in a random linear problem, which one would you choose? Why?
+		\answerbox{3.5cm}{
+			Given that this is a random linear problem, the coefficients may not allow for an immediate Basic Feasible Solution (BFS).
+			In such cases, I would choose the Two-Phase method to initialize the simplex.
+			This method guarantees finding a feasible solution in the first phase, which ensures that the second phase can focus on optimization effectively.
+			Moreover, the Two-Phase method is generally more robust in handling infeasibility issues, while the Big-M approach can introduce numerical instability due to large coefficients, potentially leading to rounding errors and inaccuracies. 
+		}
+
+	\end{Exercise}
+
+
+\end{document}

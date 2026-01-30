@@ -1,0 +1,272 @@
+\documentclass[12pt]{report}
+\usepackage{hyperref}
+\usepackage[a4paper, total={17cm, 24cm}]{geometry}
+\usepackage{exercise}
+
+\renewcommand{\ExerciseHeader}{\noindent\textbf{\large\ExerciseName\ %
+		\ExerciseHeaderNB\ExerciseHeaderTitle
+		\ExerciseHeaderOrigin\medskip}}
+\setlength{\QuestionIndent}{1.5em}
+
+\newcommand{\answerbox}[2]{\hfill\break\\
+	\framebox[\linewidth]{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{#2}}
+}
+
+\renewcommand{\arraystretch}{1.2} % vertical padding for tabular environment
+
+% taken from https://texample.net/tikz/examples/sudoku/
+\usepackage{tikz}
+\usepackage{mathpazo}
+\newcounter{row}
+\newcounter{col}
+\usepackage{graphicx}
+
+\newcommand\setrowthree[3]{
+	\setcounter{col}{1}
+	\foreach \n in {#1, #2, #3} {
+		\edef\x{\value{col} - 0.5}
+		\edef\y{3.5 - \value{row}}
+		\node[anchor=center] at (\x, \y) {\n};
+		\stepcounter{col}
+	}
+	\stepcounter{row}
+}
+
+\newcommand\setrowfour[4]{
+	\setcounter{col}{1}
+	\foreach \n in {#1, #2, #3, #4} {
+		\edef\x{\value{col} - 0.5}
+		\edef\y{4.5 - \value{row}}
+		\node[anchor=center] at (\x, \y) {\n};
+		\stepcounter{col}
+	}
+	\stepcounter{row}
+}
+
+\begin{document}
+
+	\hfill
+	\begingroup
+	\Large
+	\begin{tabular}{|l|p{6cm}|}
+		\hline
+		First \& last name &
+		Mathis Delsart
+		\\ \hline
+		NOMA UCLouvain &
+		31302100
+		\\ \hline
+	\end{tabular}
+	\endgroup
+	\vspace{1.5cm}
+
+	\noindent
+	\begingroup
+	\Large
+	\textbf{LINFO2266: Advanced Algorithms for Optimization}\\\\
+	Project 5: Constraint Programming
+	\endgroup
+	\vspace{0.2cm}
+
+	\begin{Exercise}[title={Modeling the Magic Square Problem}]
+
+		The Magic Square Problem is a famous combinatorial optimization problem where a square of $n\times n$ cells has to be filled such that all rows, columns and both diagonals sum to the same value and such that each number $i \in 1..n^2$ appears exactly once within the square.
+
+		This problem can be modeled in constraint programming by applying 2 types of constraints on the variables representing the problem: \texttt{NotEqual} and \texttt{Sum} constraints.
+
+		\Question What is the minimum number of variables needed to represent the problem?
+		\answerbox{2cm}{
+			The minimum number of variables required is $n^2$, as there are $n^2$ cells in the magic square.
+			Each cell must contain a unique value, so we need one variable for each cell.
+			A variable to represent the sum of each row, column, or diagonal is unnecessary, as the magic constant can be precomputed, as explained in Question 1.3.
+		}
+
+		\Question What is the minimum number of \texttt{NotEqual} and \texttt{Sum} constraints that needs to be applied on the problem to have a valid model? Give the number of times each type of constraint appears.
+		\answerbox{3cm}{
+			\footnotesize{
+			The number of \texttt{NotEqual} constraints is \(\frac{n^2 (n^2 - 1)}{2}\), as every pair of cells must contain distinct values.
+			This arises because the first cell has \(n^2 - 1\) constraints, the second cell has \(n^2 - 2\) constraints (since the pair with the first cell is already constrained), and so on, until the last cell which has no further constraints.
+			Summing these gives \(\frac{n^2 (n^2 - 1)}{2}\).
+
+			The number of \texttt{Sum} constraints is \(2n + 2\), as there are \(n\) rows, \(n\) columns, and 2 diagonals, each requiring their values to sum to the same target.
+
+			Thus, the total number of constraints is:  $\frac{n^2 (n^2 - 1)}{2} + 2n + 2$.
+			}
+		}
+
+		\Question The sum of each row, column and of both diagonal must be the same. What is the value of this sum for a $n\times n$ magic square? How can you derive it?
+		\answerbox{4cm}{
+			\footnotesize{
+			The total sum of all the elements in the magic square is given by the sum of the first \(n^2\) natural numbers: $1 + 2 + \dots + n^2 = \frac{n^2 (n^2 + 1)}{2}$.
+			This can be derived using the formula for the sum of the first \(n^2\) terms of an arithmetic sequence with a common difference of 1 and a first term equal to 1.
+			This gives: $n^2  \cdot \frac{u_1 + u_{n^2}}{2} = n^2 \cdot \frac{1 + (1 + (n^2 - 1) \cdot 1)}{2} = n^2  \cdot \frac{n^2 + 1}{2} = \frac{n^2 (n^2 + 1)}{2}$.
+
+			Let \(M\) be the magic constant.
+			We know that each row, column, and diagonal must sum to \(M\).
+			Therefore, the total sum of the elements in the magic square can also be expressed as \(n \cdot M\).
+			By equating the two expressions for the total sum, we get: $n \cdot M = \frac{n^2  (n^2 + 1)}{2}$,
+			which simplifies to $M = \frac{n (n^2 + 1)}{2}$.
+
+			Thus, the value of the magic constant is $M = \frac{n (n^2 + 1)}{2}$.
+			}
+		}
+
+		In the Magic Square Problem, we are interested in counting the number of solutions that exist. However, some symmetrical solutions can be easily found once you have one. For instance, given the following magic square solution (left), you can derive the other one (right) by applying some kind of transformation.
+
+		\begin{minipage}{0.4\linewidth}
+			\centering
+			\begin{tikzpicture}[scale=0.8]
+
+				\begin{scope}
+					\draw (0, 0) grid (3, 3);
+					\draw[very thick] (0, 0) grid (3, 3);
+
+					\setcounter{row}{1}
+					\setrowthree {2}{7}{6}
+					\setrowthree {9}{5}{1}
+					\setrowthree {4}{3}{8}
+					\node[anchor=center] at (1.5, -0.5) {Initial Solution};
+				\end{scope}
+			\end{tikzpicture}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.4\linewidth}
+			\centering
+			\begin{tikzpicture}[scale=0.8]
+
+				\begin{scope}
+					\draw (0, 0) grid (3, 3);
+					\draw[very thick] (0, 0) grid (3, 3);
+
+					\setcounter{row}{1}
+					\setrowthree {4}{9}{2}
+					\setrowthree {3}{5}{7}
+					\setrowthree {8}{1}{6}
+					\node[anchor=center] at (1.5, -0.5) {Symmetrical Solution};
+				\end{scope}
+			\end{tikzpicture}
+		\end{minipage}
+
+		\Question Given the following magic square solution, how many symmetrical solutions can you derive from it? What are the operations that you can apply to find them?
+
+		\begin{center}
+			\begin{tikzpicture}[scale=0.8]
+
+				\begin{scope}
+					\draw (0, 0) grid (4, 4);
+					\draw[very thick] (0, 0) grid (4, 4);
+
+					\setcounter{row}{1}
+					\setrowfour {2}{16}{13}{3}
+					\setrowfour {11}{5}{8}{10}
+					\setrowfour {7}{9}{12}{6}
+					\setrowfour {14}{4}{1}{15}
+					\node[anchor=center] at (2, -0.5) {Initial Solution};
+				\end{scope}
+			\end{tikzpicture}
+		\end{center}
+
+
+		\answerbox{12cm}{
+			\label{answer:symmetries}
+			A magic square has several symmetries that allow us to generate new solutions from an existing one.
+			We can derive 7 symmetrical solutions using the following operations: \\
+
+			\textbf{1. Rotation (90°, 180°, 270°):}
+			\begin{itemize}
+				\item 90° Rotation: Rotate the square 90 degrees clockwise.
+				\item 180° Rotation: Rotate the square 180 degrees.
+				\item 270° Rotation: Rotate the square 270 degrees clockwise. \\
+			\end{itemize}
+
+			\textbf{2. Reflection (Horizontal, Vertical, Diagonal):}
+			\begin{itemize}
+				\item Horizontal Reflection: Flip the square along its horizontal axis. (i.e., the top row becomes the bottom row and vice versa).
+				\item Vertical Reflection: Flip the square along its vertical axis. (i.e., the left column becomes the right column and vice versa).
+				\item Diagonal Reflections: Flip the square along one of its diagonals. (i.e., the top-left to bottom-right diagonal or the top-right to bottom-left diagonal). \\
+			\end{itemize}
+
+			We have thus 7 symmetrical solutions that can be derived from the given initial solution by applying these transformations. \\
+
+			\footnotesize
+			{
+				\textbf{Note:} Many more symmetrical solutions exist, including those obtained by permuting rows and columns.
+				These transformations are detailed at \url{https://en.wikipedia.org/wiki/Magic_square#Transformations_that_preserve_the_magic_property}.
+			}
+		}
+
+		\Question Use your solver to solve a magic square of size $4\times4$ cells, without any cell with an initial value (i.e. all values are unknown). Report the number of solutions found, the number of failures encountered and the number of recursive calls to the method \texttt{dfs} when looking for all solutions to the instance.
+
+		\answerbox{2cm}{
+			The number of solutions found is: \textbf{7040}. \\
+			The number of failures encountered is: \textbf{405406}. \\
+			The number of recursive calls to the method \texttt{dfs} is: \textbf{419485}.
+		}
+
+		\Question Experiment with symmetry breaking. For the same instance as in the previous question, experiment with the two following situations:
+		\begin{enumerate}
+			\item find all solutions to the instance ;
+			\item add first a constraint $cell[0][0] \leq cell[0][1]$ to break some symmetrical solutions. Then, find all solutions to the instance.
+		\end{enumerate}
+		Plot the number of solutions found over time in the two scenarios. The x-axis must be the time elapsed, in seconds. The y-axis must be the total number of solutions encountered so far.
+
+		\answerbox{10cm}
+		{
+			\label{compar_symmetries}
+			\centering
+			\includegraphics[width=0.9\textwidth]{Figures/plot_cumulative_times_broken_symmetries_compar.pdf}
+			\label{fig:plot_times_broken_symmetries_compar}
+		}
+
+	\end{Exercise}
+
+	\pagebreak
+
+	\begin{Exercise}[title={Knight Tour}]
+
+		In the Knight Tour problem, we have chosen a model
+		where the $x[i]$ is the position visited in step $i$.
+		An alternative \textit{successor} model is to use $x[i]$ as a variable representing
+		the next position after having visited the position $i$.
+		\Question Discuss the advantages and inconvenients of each modeling approach with respect 
+		to the number of symmetrical solutions that are generated?
+		\answerbox{6cm}{
+			\footnotesize{
+				In the first model, where $x[i]$ represents the position visited at step $i$, each solution corresponds directly to a sequence of knight moves.
+				However, this model generates many symmetrical solutions, as the entire tour is equivalent to any rotation or reflection of the same tour.
+				For an $n \times n$ board, the total number of symmetrical solutions is related to the symmetries of the grid, which are 7 (3 rotations and 4 reflections).
+				This means that for each solution, there are several identical, symmetric ones.
+				Therefore, these symmetries must be broken by adding additional constraints, which increases the complexity of the model since these redundant solutions must be explicitly excluded, as shown in the Figure from Question 1.6. \\
+
+				In contrast, the successor model, where $x[i]$ represents the next position after visiting position $i$, reduces the number of symmetrical solutions. This model focuses on transitions between positions, rather than the entire sequence, so symmetries affecting the entire path are less relevant, limiting the number of symmetric solutions.
+				However, this model is more complex to understand and implement, as it requires managing the relationships between successive positions, making the logic more difficult to follow and code.
+			}
+		}
+		\Question How would you enforce the valid knight moves using the successor model?
+		\answerbox{7cm}{
+			\footnotesize{
+			For clarity, I will rename the variables as $var[i]$ instead of $x[i]$ to avoid any confusion with the $x$ coordinate in the 2D grid.
+			In the successor model, where $var[i]$ represents the next position after visiting position $i$, the domain of $var[i]$ must be restricted to positions reachable by a valid knight move.
+
+			Knight moves are defined by eight different combinations of offsets: $(\pm2, \pm1)$ and $(\pm1, \pm2)$ (two steps in one direction and one step in the perpendicular direction).
+			From the current position $(x, y)$, we compute all reachable positions by applying these offsets and ensure that the resulting coordinates remain within the board boundaries.
+			If a position falls outside the chessboard, it is discarded.
+
+			Each variable $var[i]$ will have a domain size of maximum 8 (for positions near the center of the board) and a minimum of 2 (for positions in the corners of the board).
+
+			In the \(1D\) model, where $var[i]$ is a linear index ranging from $0$ to $n^2 - 1$, we convert between 1D indices and 2D coordinates to enforce knight moves.
+
+			A position $p$ in \(1D\) is converted to 2D coordinates $(x, y)$ as follows:  
+			$x = p \bmod n$ and $y = \left\lfloor \frac{p}{n} \right\rfloor$.
+
+			To compute reachable positions, we apply the knight move offsets in 2D.
+			After verifying that the resulting coordinates $(x', y')$ satisfy the board boundaries ($0 \leq x' < n$ and $0 \leq y' < n$), the positions are converted back to a 1D index:  
+			$p' = x' + y' \times n$,  
+			where $(x', y')$ are the coordinates after applying the knight's move.
+
+			These conversions ensure that each variable $var[i]$ can only take valid indices within the range $0, \dots, n^2 - 1$, adhering to the knight's movement rules while avoiding positions outside the chessboard.
+			}
+		}
+	\end{Exercise}
+
+\end{document}

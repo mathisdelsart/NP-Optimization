@@ -1,0 +1,282 @@
+\documentclass[12pt]{report}
+
+\usepackage[a4paper, total={17cm, 24cm}]{geometry}
+\usepackage{exercise}
+\usepackage{amsmath}
+\usepackage{tikz}
+
+\renewcommand{\ExerciseHeader}{\noindent\textbf{\large\ExerciseName\ %
+\ExerciseHeaderNB\ExerciseHeaderTitle
+\ExerciseHeaderOrigin\medskip}}
+\setlength{\QuestionIndent}{1.5em}
+
+\newcommand{\answerbox}[2]{\hfill\break\\
+        \framebox[\linewidth]{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{#2}}
+}
+
+\renewcommand{\arraystretch}{1.2}
+
+\begin{document}
+
+\hfill
+\begingroup
+\Large
+\begin{tabular}{|l|p{6cm}|}
+    \hline
+    First \& last name &
+    Mathis Delsart
+    \\ \hline
+    NOMA UCLouvain & 
+    31302100
+    \\ \hline
+\end{tabular}
+\endgroup
+\vspace{1.5cm}
+
+\noindent
+\begingroup
+    \Large
+    \textbf{LINFO2266: Advanced Algorithms for Optimization}\\\\
+    Project 4: Local Search
+\endgroup
+\vspace{0.2cm}
+
+\begin{Exercise}[title={2Opt Move}]
+
+Below is an instance of the Travelling Salesman Problem with 5 cities and a starting solution.
+
+\begin{minipage}{0.5\textwidth}
+\begin{tikzpicture}[
+            > = stealth, % arrow head style
+            shorten > = 1pt, % don't touch arrow head to node
+            auto,
+            node distance = 3cm, % distance between nodes
+            semithick % line style
+        ]
+
+        \tikzstyle{every state}=[
+            draw = black,
+            thick,
+            fill = white,
+            minimum size = 4mm
+        ]
+    % Define the nodes and their positions
+    \node (0) at (0, 0) {0};
+    \node (1) at (0, 1) {1};
+    \node (2) at (2, 2) {2};
+    \node (3) at (3, 1) {3};
+    \node (4) at (3, 0) {4};
+    
+    % Draw edges between nodes
+    \path[->] (1) edge node {} (3);
+    \path[->] (3) edge node {} (4);
+    \path[->] (4) edge node {} (2);
+    \path[->] (2) edge node {} (0);
+    \path[->] (0) edge node {} (1);
+\end{tikzpicture}
+
+\end{minipage}
+\hfill
+\begin{minipage}{0.4\textwidth}
+\begin{tabular}{c|cc}
+ City ID & X position & Y position \\ \hline
+ 0 & 0 & 0 \\
+ 1 & 0 & 10 \\
+ 2 & 20 & 20 \\
+ 3 & 30 & 10 \\
+ 4 & 30 & 0
+\end{tabular}
+\end{minipage}\\\\\
+
+\Question This is the initial circuit representation [0,1,2,3,4]. Apply an improving 2Opt move of your choice. Show the sequence of the circuit after and give the delta cost on the objective (it should be negative number).
+\answerbox{6cm}
+{
+\begin{minipage}{0.3\textwidth}
+    \begin{tikzpicture}[
+                > = stealth,
+                shorten > = 1pt,
+                auto,
+                node distance = 3cm,
+                semithick
+            ]
+
+            \tikzstyle{every state}=[
+                draw = black,
+                thick,
+                fill = white,
+                minimum size = 4mm
+            ]
+        \node (0) at (0, 0) {0};
+        \node (1) at (0, 1) {1};
+        \node (2) at (2, 2) {2};
+        \node (3) at (3, 1) {3};
+        \node (4) at (3, 0) {4};
+        
+        \path[->] (1) edge node {} (2);
+        \path[->] (3) edge node {} (0);
+        \path[->] (4) edge node {} (3);
+        \path[->] (2) edge node {} (4);
+        \path[->] (0) edge node {} (1);
+    \end{tikzpicture}
+
+\end{minipage}
+\hfill
+\hspace{-3cm}
+\begin{minipage}{0.7\textwidth}
+    \scriptsize{
+    The initial circuit is $0 \rightarrow 1 \rightarrow 3 \rightarrow 4 \rightarrow 2 \rightarrow 0$.
+
+    We improve it by applying a 2Opt move, reversing the following subsequence of the tour: $3 \rightarrow 4 \rightarrow 2$.
+
+    This gives the new circuit $0 \rightarrow 1 \rightarrow 2 \rightarrow 4 \rightarrow 3 \rightarrow 0$, as shown in the figure on the left.
+
+    The delta cost is defined as: 
+    \[
+    \Delta_{cost} = (\textit{newly added arcs}) - (\textit{previously removed arcs}),
+    \]
+    \[
+    \Leftrightarrow \Delta_{cost} = \big(cost_{1 \rightarrow 2} + cost_{3 \rightarrow 0}\big) - \big(cost_{1 \rightarrow 3} + cost_{2 \rightarrow 0}\big).
+    \]
+
+    Substituting the values, we get:
+    \[
+    \Delta_{cost} = \sqrt{20^2 + 10^2} + \sqrt{30^2 + 10^2} - \sqrt{30^2} - \sqrt{20^2 + 20^2} \cong - 4.3.
+    \]
+
+    Since the delta cost is negative, the 2Opt move reduces the total cost of the tour, thus improving the solution.
+    }
+\end{minipage}\\\\\
+}
+
+\end{Exercise}
+
+\newpage
+
+
+\begin{Exercise}[title={Initialization}]
+
+
+\Question Your PilotInitialization class extends the BeamSearchInitialization class. Explain how you achieved this design (how does it avoid code duplication?).
+\answerbox{10cm}{
+    \footnotesize{
+        The \texttt{PilotInitialization} class extends the \texttt{BeamSearchInitialization} class because the Pilot method is fundamentally a specialized form of beam search with two key differences:
+        \begin{itemize}
+            \item The beam width is fixed at 1.
+            \item The selection strategy for the next candidate solution involves simulating a complete tour by sequentially adding the nearest unvisited city to the current tour.
+        \end{itemize}
+
+        To achieve this design, I utilized inheritance to reuse the core functionality of \texttt{BeamSearchInitialization} and focused on overriding only the behavior unique to the Pilot method. Specifically:
+        \begin{itemize}
+            \item I implemented a generic \texttt{expandCandidate(List<Integer> currTour, int nextCity)} method in \texttt{BeamSearchInitialization}, which adds the specified city (\texttt{nextCity}) to the end of the current tour (\texttt{currTour}) and returns the new candidate solution.
+            \item In \texttt{PilotInitialization}, I override this method with a more advanced implementation that simulates a complete candidate solution. It does so by:
+            \begin{enumerate}
+                \item Completing the tour by repeatedly adding the nearest unvisited city until all cities are visited.
+                \item Setting the cost of the partial candidate (after adding \texttt{nextCity}) to match the total cost of the completed tour.
+            \end{enumerate}
+        \end{itemize}
+
+        To support this functionality, I added a \texttt{setCost(double newCost)} method in the \texttt{Candidate} class. This allows the overridden \texttt{expandCandidate} method in \texttt{PilotInitialization} to adjust the cost of the candidate as needed. \\
+
+        By leveraging inheritance and overriding only the necessary parts, this design avoids code duplication and maintains a clean, modular structure.
+    }
+}
+
+\Question Justify the time complexity of your implementation.
+\answerbox{10cm}{
+    \footnotesize{
+        The time complexity of \texttt{BeamSearchInitialization} is $\mathcal{O}(k \cdot n^2 \cdot \log(k \cdot n))$, where $n$ is the number of cities and $k$ is the beam width.
+
+        \begin{itemize}
+            \item The main loop runs $n - 1$ times, as it selects $n - 1$ cities to construct the initial candidate tour.
+            \item In each iteration, the algorithm evaluates up to $k \cdot n$ unvisited candidates.
+            \item Each call to \texttt{expandCandidate()} is $\mathcal{O}(1)$ in \texttt{BeamSearchInitialization}, as it simply adds a city to the tour and creates a new candidate.
+            \item Inserting a candidate into the priority queue requires $\mathcal{O}(\log(k \cdot n))$ because its size is limited to $k \cdot n$.
+        \end{itemize}
+
+        Therefore, the total complexity is $\mathcal{O}(k \cdot n^2 \cdot \log(k \cdot n))$.
+
+        In \texttt{PilotInitialization}, the complexity becomes $\mathcal{O}(n^4 \cdot \log(n))$ because $k = 1$, and each call to \texttt{expandCandidate()} now costs $\mathcal{O}(n^2)$. This additional cost arises from simulating a complete tour, which requires:
+        \begin{itemize}
+            \item Iterating over up to $n - 1$ unvisited cities at each step;
+            \item Repeating this process for $n - 1$ steps to select the nearest city.
+        \end{itemize}
+
+        If a priority queue of size $k$ is used instead of a priority queue of size $k \cdot n$, the $\log(k \cdot n)$ factor can be reduced. This results in:
+        \begin{itemize}
+            \item $\mathcal{O}(k \cdot n^2 \cdot \log(k))$ for \texttt{BeamSearchInitialization};
+            \item $\mathcal{O}(n^4)$ for \texttt{PilotInitialization}.
+        \end{itemize}
+
+        I didn't implement this optimization in my code because it wasn't necessary for the instances I needed to solve, but it would be a valuable improvement to reduce method's complexity when dealing with larger instances.
+    }
+}
+
+\end{Exercise}
+
+\newpage
+
+\begin{Exercise}[title={Improving the solution}]
+
+\Question Using RandomInitialization, compare Tabu Selection with Best Selection by plotting the objective function of the current candidate at each iteration over 200 iterations on the instance data/TSP/gr48.xml. Overlay the curves for tabu lengths of 3 and 15.
+\answerbox{6cm}{
+\begin{minipage}{0.54\textwidth}
+    \centering
+    \hspace{-1.3cm}
+    \includegraphics[width=\textwidth]{Figures/ComparRandom_BestSelec_vs_TabuSelect.pdf}
+    \label{fig:ComparRandom_BestSelec_vs_TabuSelect}
+\end{minipage}
+\hfill
+\begin{minipage}{0.54\textwidth}
+    \centering
+    \hspace{-3cm}
+    \includegraphics[width=\textwidth]{Figures/ComparRandom_BestSelect_Vs_TabuSelect_ZOOM.pdf}
+    \label{fig:ComparRandom_BestSelect_Vs_TabuSelect_ZOOM}
+\end{minipage}
+
+}
+
+\Question Using a local search with random initialization and BestSelection within a 2Opt neighborhood as a baseline, implement an enhanced local search incorporating any components of your choice (e.g., selection, initialization, meta-heuristics). Explain your choices, and compare both approaches by showing the progression of the best solution found over the iterations for each method. Since the process may involve pseudorandom number generators, it is good practice to represent the standard deviation around these curves.
+
+\answerbox{10cm} {
+\begin{minipage}{0.4\textwidth}
+    \tiny{
+        The first figure presents the results for various combinations of initialization and selection strategies, while the second figure compares the best-performing strategy against the baseline. \\
+
+        \textbf{Initialization Strategy:} 
+        Random initialization performs poorly due to its high initial solution cost, while Pilot initialization consistently achieves superior results.
+        Although not explicitly shown in the figures due to space constraints, Pilot initialization produces significantly better starting solutions, giving it a clear advantage. \\
+
+        \textbf{Selection Strategy:} 
+        The first figure highlights variations in solution costs during convergence to a local minimum.
+        KOpt and BestSelection stabilize quickly after finding satisfactory solutions, showing limited variability.
+        In contrast, TabuSearch demonstrates greater variability, especially with longer Tabu lengths, as these promote broader exploration of the solution space.
+        While this allows escapes from local minima, it can also cause oscillations as the algorithm continues testing alternatives.
+        A Tabu length of 7 strikes an effective balance, providing sufficient exploration without excessive oscillations.
+        Shorter Tabu lengths risk premature convergence, while longer ones may result in excessive exploration and instability.
+        Among selection strategies, TabuSearch is the most effective, followed by BestSelection, with KOpt being the least effective. \\
+
+        \textbf{Best Method:} 
+        The combination of BeamSearch ($k = 5$) for initialization and TabuSearch (Tabu length = 7) for selection significantly outperforms the baseline.
+        This pairing effectively balances the generation of high-quality initial solutions with robust exploratory capabilities.
+        However, this result is specific to the tested instance and may vary with different problem instances.
+    }
+
+\end{minipage}
+\hfill
+\begin{minipage}{0.6\textwidth}
+    \vspace{0.1cm}
+    \centering
+    \includegraphics[width=0.9\textwidth]{Figures/Compar_Diff_Init_And_Selection.pdf}
+    \label{fig:Compar_Diff_Init_And_Selection}
+
+    \vspace{-0.35cm}
+
+    \includegraphics[width=0.9\textwidth]{Figures/Compar_BestModel_Vs_BaselineModel.pdf}
+    \label{fig:Compar_BestModel_Vs_BaselineModel}
+
+\end{minipage}
+}
+
+\end{Exercise}
+
+\end{document}
